@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Compiled files
+dist/
+lesson1.js
+
+# Playwright reports
+playwright-report/
+test-results/
+playwright/.cache/
+playwright/.auth/
+blob-report/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Operating system files
+.DS_Store
