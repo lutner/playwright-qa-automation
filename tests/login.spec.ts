@@ -1,9 +1,10 @@
 import { test, expect } from '@playwright/test';
 
-test('Login with valid credentials', async ({ page }) => {
-
-    // Open the login page
+test.beforeEach(async ({ page }) => {
     await page.goto('https://www.saucedemo.com/');
+});
+
+test('Login with valid credentials', async ({ page }) => {
 
     // Enter username
     await page.locator('#user-name').fill('standard_user');
@@ -24,9 +25,6 @@ test('Login with valid credentials', async ({ page }) => {
 
 
 test('Login with invalid password', async ({ page }) => {
-
-    // Open the website
-    await page.goto('https://www.saucedemo.com/');
 
     // Enter valid username
     await page.locator('#user-name').fill('standard_user');
@@ -49,6 +47,24 @@ test('Login with invalid password', async ({ page }) => {
     );
 
     // Verify that the user remains on the login page
+    await expect(page).toHaveURL('https://www.saucedemo.com/');
+
+});
+
+// TC-003: Login with invalid username
+test('Login with invalid username', async ({ page }) => {
+
+    await page.locator('#user-name').fill('unknown_user');
+    await page.locator('#password').fill('secret_sauce');
+    await page.locator('#login-button').click();
+
+    const errorMessage = page.locator('[data-test="error"]');
+
+    await expect(errorMessage).toBeVisible();
+    await expect(errorMessage).toHaveText(
+        'Epic sadface: Username and password do not match any user in this service'
+    );
+
     await expect(page).toHaveURL('https://www.saucedemo.com/');
 
 });
