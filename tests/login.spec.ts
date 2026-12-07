@@ -1,135 +1,90 @@
 import { test, expect } from '@playwright/test';
 
-// Open the login page before each test
-test.beforeEach(async ({ page }) => {
-    await page.goto('https://www.saucedemo.com/');
-});
+interface LoginTestData {
+    name: string;
+    username: string;
+    password: string;
+    expectedError: string;
+}
 
-// TC-001: Login with valid credentials
-test('Login with valid credentials', async ({ page }) => {
+const negativeLoginTests: LoginTestData[] = [
+    {
+        name: 'Login with invalid password',
+        username: 'standard_user',
+        password: 'wrong_password',
+        expectedError: 'Epic sadface: Username and password do not match any user in this service'
+    },
+    {
+        name: 'Login with invalid username',
+        username: 'unknown_user',
+        password: 'secret_sauce',
+        expectedError: 'Epic sadface: Username and password do not match any user in this service'
+    },
+    {
+        name: 'Login with empty username',
+        username: '',
+        password: 'secret_sauce',
+        expectedError: 'Epic sadface: Username is required'
+    },
+    {
+        name: 'Login with empty password',
+        username: 'standard_user',
+        password: '',
+        expectedError: 'Epic sadface: Password is required'
+    },
+    {
+        name: 'Login with locked-out user',
+        username: 'locked_out_user',
+        password: 'secret_sauce',
+        expectedError: 'Epic sadface: Sorry, this user has been locked out.'
+    },
+    {
+        name: 'Login with empty credentials',
+        username: '',
+        password: '',
+        expectedError: 'Epic sadface: Username is required'
+    },
+    {
+    name: 'Login with invalid credentials',
+    username: 'invalid_user',
+    password: 'invalid_password',
+    expectedError: 'Epic sadface: Username and password do not match any user in this service'
+    }
 
-    await page.locator('#user-name').fill('standard_user');
-    await page.locator('#password').fill('secret_sauce');
-    await page.locator('#login-button').click();
+];
 
-    await expect(page).toHaveURL(/inventory\.html/);
+test.describe('Login functionality', () => {
 
-    await expect(
-        page.getByText('Products', { exact: true })
-    ).toBeVisible();
+    test.beforeEach(async ({ page }) => {
+        await page.goto('https://www.saucedemo.com/');
+    });
 
-});
+    test('Login with valid credentials', async ({ page }) => {
+        await page.locator('#user-name').fill('standard_user');
+        await page.locator('#password').fill('secret_sauce');
+        await page.locator('#login-button').click();
 
-// TC-002: Login with invalid password
-test('Login with invalid password', async ({ page }) => {
+        await expect(page).toHaveURL(/inventory\.html/);
+        await expect(
+            page.getByText('Products', { exact: true })
+        ).toBeVisible();
+    });
 
-    await page.locator('#user-name').fill('standard_user');
-    await page.locator('#password').fill('wrong_password');
-    await page.locator('#login-button').click();
+    for (const testData of negativeLoginTests) {
 
-    const errorMessage = page.locator('[data-test="error"]');
+        test(testData.name, async ({ page }) => {
 
-    await expect(errorMessage).toBeVisible();
+            await page.locator('#user-name').fill(testData.username);
+            await page.locator('#password').fill(testData.password);
+            await page.locator('#login-button').click();
 
-    await expect(errorMessage).toHaveText(
-        'Epic sadface: Username and password do not match any user in this service'
-    );
+            const errorMessage = page.locator('[data-test="error"]');
 
-    await expect(page).toHaveURL('https://www.saucedemo.com/');
+            await expect(errorMessage).toBeVisible();
+            await expect(errorMessage).toHaveText(testData.expectedError);
 
-});
+            await expect(page).toHaveURL('https://www.saucedemo.com/');
 
-// TC-003: Login with invalid username
-test('Login with invalid username', async ({ page }) => {
-
-    await page.locator('#user-name').fill('unknown_user');
-    await page.locator('#password').fill('secret_sauce');
-    await page.locator('#login-button').click();
-
-    const errorMessage = page.locator('[data-test="error"]');
-
-    await expect(errorMessage).toBeVisible();
-
-    await expect(errorMessage).toHaveText(
-        'Epic sadface: Username and password do not match any user in this service'
-    );
-
-    await expect(page).toHaveURL('https://www.saucedemo.com/');
-
-});
-
-// TC-004: Login with empty username
-test('Login with empty username', async ({ page }) => {
-
-    await page.locator('#user-name').fill('');
-    await page.locator('#password').fill('secret_sauce');
-    await page.locator('#login-button').click();
-
-    const errorMessage = page.locator('[data-test="error"]');
-
-    await expect(errorMessage).toBeVisible();
-
-    await expect(errorMessage).toHaveText(
-        'Epic sadface: Username is required'
-    );
-
-    await expect(page).toHaveURL('https://www.saucedemo.com/');
-
-});
-
-// TC-005: Login with empty password
-test('Login with empty password', async ({ page }) => {
-
-    await page.locator('#user-name').fill('standard_user');
-    await page.locator('#password').fill('');
-    await page.locator('#login-button').click();
-
-    const errorMessage = page.locator('[data-test="error"]');
-
-    await expect(errorMessage).toBeVisible();
-
-    await expect(errorMessage).toHaveText(
-        'Epic sadface: Password is required'
-    );
-
-    await expect(page).toHaveURL('https://www.saucedemo.com/');
-
-});
-
-// TC-006: Login with locked-out user
-test('Login with locked-out user', async ({ page }) => {
-
-    await page.locator('#user-name').fill('locked_out_user');
-    await page.locator('#password').fill('secret_sauce');
-    await page.locator('#login-button').click();
-
-    const errorMessage = page.locator('[data-test="error"]');
-
-    await expect(errorMessage).toBeVisible();
-
-    await expect(errorMessage).toHaveText(
-        'Epic sadface: Sorry, this user has been locked out.'
-    );
-
-    await expect(page).toHaveURL('https://www.saucedemo.com/');
-
-});
-
-// TC-007: Login with empty credentials
-test('Login with empty credentials', async ({ page }) => {
-
-    await page.locator('#user-name').fill('');
-    await page.locator('#password').fill('');
-    await page.locator('#login-button').click();
-
-    const errorMessage = page.locator('[data-test="error"]');
-
-    await expect(errorMessage).toBeVisible();
-
-    await expect(errorMessage).toHaveText(
-        'Epic sadface: Username is required'
-    );
-
-    await expect(page).toHaveURL('https://www.saucedemo.com/');
-
+        });
+    }
 });
